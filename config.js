@@ -6,6 +6,7 @@ const path = require("path");
 const DEFAULTS = Object.freeze({
   asteroidBeltOreDistribution: "evejs-fixed",
   miningBeltVolumeMultiplier: 1,
+  restoreHistoricalAsteroidBelts: false,
 });
 const ALLOWED_MODES = Object.freeze([
   "retail",
@@ -32,28 +33,33 @@ function normalizeMultiplier(value, fallback = DEFAULTS.miningBeltVolumeMultipli
     : fallback;
 }
 
+function normalizePersisted(values) {
+  return {
+    asteroidBeltOreDistribution: normalizeMode(values.asteroidBeltOreDistribution),
+    miningBeltVolumeMultiplier: normalizeMultiplier(values.miningBeltVolumeMultiplier),
+    restoreHistoricalAsteroidBelts: values.restoreHistoricalAsteroidBelts === true,
+  };
+}
+
 function createPolicyStore(options = {}) {
   const runtimeRoot = path.resolve(options.runtimeRoot || path.join(__dirname, "../.."));
   const configPath = path.resolve(options.configPath || path.join(runtimeRoot, "config", "fourModeAsteroidBelts.json"));
   const environment = options.environment || process.env;
   let persisted = { ...DEFAULTS };
 
+  function readPolicyFile() {
+    if (!fs.existsSync(configPath)) return { ...DEFAULTS };
+    return normalizePersisted(JSON.parse(fs.readFileSync(configPath, "utf8")));
+  }
+
   function readPersisted() {
-    if (!fs.existsSync(configPath)) {
-      persisted = { ...DEFAULTS };
-      return { ...persisted };
-    }
-    const parsed = JSON.parse(fs.readFileSync(configPath, "utf8"));
-    persisted = {
-      asteroidBeltOreDistribution: normalizeMode(parsed.asteroidBeltOreDistribution),
-      miningBeltVolumeMultiplier: normalizeMultiplier(parsed.miningBeltVolumeMultiplier),
-    };
+    persisted = readPolicyFile();
     return { ...persisted };
   }
 
   function getEnvironmentValue(key) {
     const envKey = ENV_KEYS[key];
-    if (!Object.prototype.hasOwnProperty.call(environment, envKey)) {
+    if (!envKey || !Object.prototype.hasOwnProperty.call(environment, envKey)) {
       return null;
     }
     const raw = environment[envKey];
@@ -117,26 +123,31 @@ function createPolicyStore(options = {}) {
       error.code = "ENV_OVERRIDE_ACTIVE";
       throw error;
     }
-    const normalized = key === "asteroidBeltOreDistribution"
-      ? normalizeMode(value, null)
-      : normalizeMultiplier(value, null);
+    let normalized;
+    if (key === "asteroidBeltOreDistribution") normalized = normalizeMode(value, null);
+    else if (key === "miningBeltVolumeMultiplier") normalized = normalizeMultiplier(value, null);
+    else normalized = typeof value === "boolean" ? value : null;
     if (normalized === null) {
       const error = new Error(`Invalid value for ${key}: ${value}`);
       error.code = "INVALID_VALUE";
       throw error;
     }
-    const previous = { ...persisted };
-    const next = { ...persisted, [key]: normalized };
+    // Configure can set this restart-only option while Game is running.
+    const previous = {
+      ...persisted,
+      restoreHistoricalAsteroidBelts: readPolicyFile().restoreHistoricalAsteroidBelts,
+    };
+    const next = { ...previous, [key]: normalized };
     writeAtomic(next);
     persisted = next;
     return Object.freeze({ previous, current: { ...persisted } });
   }
 
   function restore(previous) {
-    const normalized = {
-      asteroidBeltOreDistribution: normalizeMode(previous.asteroidBeltOreDistribution),
-      miningBeltVolumeMultiplier: normalizeMultiplier(previous.miningBeltVolumeMultiplier),
-    };
+    const normalized = normalizePersisted({
+      ...previous,
+      restoreHistoricalAsteroidBelts: readPolicyFile().restoreHistoricalAsteroidBelts,
+    });
     writeAtomic(normalized);
     persisted = normalized;
   }
@@ -148,6 +159,7 @@ function createPolicyStore(options = {}) {
     runtimeRoot,
     configPath,
     getSnapshot,
+    getRestoreHistoricalAsteroidBelts: () => persisted.restoreHistoricalAsteroidBelts,
     getStatus,
     setPersisted,
     restore,

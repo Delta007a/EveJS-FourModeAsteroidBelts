@@ -1,4 +1,8 @@
-# FourModeAsteroidBelts 0.2.7
+# FourModeAsteroidBelts 0.3.0
+
+Restores the native context actions for historical asteroid belts. The session adapter answers missing map parent and item lookups from the belt list supplied by the server.
+
+Adds optional restoration of historical asteroid belts in claimable nullsec. The local candidate includes 10,430 belts in 1,027 systems that had belts in the November 28, 2019 CCP SDE and have none in EveJS 261126.2.
 
 Adds verified EveJS 261126.2 support. Belt generation, quantity and chat command hooks validate their own server source.
 
@@ -14,7 +18,7 @@ The maintainer confirmed the four updated mods work together in-game on EveJS 26
 
 ## Install and update
 
-Download `EveJS-FourModeAsteroidBelts-0.2.7.zip` from [Releases](https://github.com/Delta007a/EveJS-FourModeAsteroidBelts/releases/latest). Use Launcher **Mods > Add ZIP**, enable the mod and open **Configure**. Fresh ZIP installs start disabled. Configuration changes require a Game server restart.
+Add `EveJS-FourModeAsteroidBelts-0.3.0.zip` through Launcher **Mods > Add ZIP**, enable the mod and open **Configure**. Fresh ZIP installs start disabled. Configuration changes require a Game server restart.
 
 The package contains no personal `settings.json`, `.env`, runtime database or client archive. Launcher carries forward package-local files declared by the settings schema. Back up personal configuration before updating or removing a mod. For legacy customized source installations, transfer settings to the documented JSON configuration before updating; source files are replaced by updates.
 
@@ -26,10 +30,19 @@ Four distribution modes: `retail`, `evejs-fixed`, `pre-scarcity`, `pre-scarcity-
 | --- | --- |
 | Distribution | evejs-fixed |
 | Belt volume multiplier | 1x |
+| Restore historical asteroid belts | Off |
 
 Configure writes `config/fourModeAsteroidBelts.json` under the EveJS root; no personal policy file is shipped. This file is outside the package and remains after an update/removal. Process environment `EVEJS_ASTEROID_BELT_ORE_DISTRIBUTION` / `EVEJS_MINING_BELT_VOLUME_MULTIPLIER` takes precedence over persisted policy, then defaults. The multiplier range is 0.01 through 1000.
 
 Staff commands `/beltmode` and `/beltvolume` share the persisted policy and live belt refresh behavior. Belt-only scaling affects normal asteroid belts; Moon/Homefront rocks, missions, anomalies and unrelated resource entities are outside that scope. New upstream mining notifications and chat commands are retained. Source transforms operate in memory on owned semantic seams.
+
+## Historical belts
+
+Enable **Restore historical asteroid belts** in Configure, restart Game and reconnect. Restored belts use their original item IDs, names and positions. They use the active distribution, volume multiplier and native belt NPC settings. Retail mode uses FourMode's existing security-band ore pools for restored systems with no modern ore pool.
+
+The server provides the belt locations to the client's normal Asteroid Belts menu. A session-only adapter augments the local map in compatible client builds. The maintainer verified historical belt listings, native context menus, warp, ore and belt NPCs in game on EveJS 261126.2 with client build 3724492.
+
+Data comes from the [CCP Tranquility SDE snapshot from 2019-11-28](https://data.everef.net/ccp/sde/2019/sde-20191128-TRANQUILITY.zip).
 
 ## Removal
 

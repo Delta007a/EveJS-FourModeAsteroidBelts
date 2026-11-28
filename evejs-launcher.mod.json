@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "id": "fourmodeasteroidbelts",
   "displayName": "FourModeAsteroidBelts",
-  "version": "0.2.7",
-  "description": "Four asteroid-belt distribution modes and belt volume controls.",
+  "version": "0.3.0",
+  "description": "Four asteroid-belt distribution modes, belt volume controls, and optional historical nullsec belts.",
   "kind": "loader",
   "supportedBackends": [
     "native"
@@ -75,6 +75,17 @@
         "file": "beltPolicy",
         "key": [
           "miningBeltVolumeMultiplier"
+        ]
+      },
+      {
+        "id": "restoreHistoricalAsteroidBelts",
+        "label": "Restore historical asteroid belts",
+        "type": "boolean",
+        "default": false,
+        "restart": "game_server",
+        "file": "beltPolicy",
+        "key": [
+          "restoreHistoricalAsteroidBelts"
         ]
       }
     ]
