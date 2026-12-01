@@ -1,4 +1,6 @@
-# FourModeAsteroidBelts 0.3.0
+# FourModeAsteroidBelts 0.3.1
+
+Adds native EveJS 261130.2 compatibility.
 
 Restores the native context actions for historical asteroid belts. The session adapter answers missing map parent and item lookups from the belt list supplied by the server.
 
@@ -18,7 +20,7 @@ The maintainer confirmed the four updated mods work together in-game on EveJS 26
 
 ## Install and update
 
-Add `EveJS-FourModeAsteroidBelts-0.3.0.zip` through Launcher **Mods > Add ZIP**, enable the mod and open **Configure**. Fresh ZIP installs start disabled. Configuration changes require a Game server restart.
+Add `EveJS-FourModeAsteroidBelts-0.3.1.zip` through Launcher **Mods > Add ZIP**, enable the mod and open **Configure**. Fresh ZIP installs start disabled. Configuration changes require a Game server restart.
 
 The package contains no personal `settings.json`, `.env`, runtime database or client archive. Launcher carries forward package-local files declared by the settings schema. Back up personal configuration before updating or removing a mod. For legacy customized source installations, transfer settings to the documented JSON configuration before updating; source files are replaced by updates.
 

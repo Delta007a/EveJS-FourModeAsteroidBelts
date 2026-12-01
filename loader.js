@@ -70,7 +70,7 @@ function install(options = {}) {
     ? require("./lib/historicalBeltDelivery").install(runtimeRoot, historicalBelts.systemIDs)
     : null;
   const api = Object.freeze({
-    version: "0.3.0",
+    version: "0.3.1",
     policy,
     coordinator,
     createOreDistribution: oreDistribution.create,

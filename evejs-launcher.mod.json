@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "id": "fourmodeasteroidbelts",
   "displayName": "FourModeAsteroidBelts",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Four asteroid-belt distribution modes, belt volume controls, and optional historical nullsec belts.",
   "kind": "loader",
   "supportedBackends": [
@@ -21,7 +21,8 @@
       "261108.1",
       "261115.2",
       "261125.3",
-      "261126.2"
+      "261126.2",
+      "261130.2"
     ]
   },
   "settings": {
